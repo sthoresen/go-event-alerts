@@ -1,0 +1,69 @@
+# User-specific secrets
+# Add your release keystore, properties, and google-services.json here
+android/keystore.properties
+android/app/my-release-key.keystore
+android/app/google-services.json
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Metro
+.metro-health-check*
+
+# Bundled artifacts
+*.jsbundle
+
+# Build artifacts (Android & general)
+build/
+.idea/
+.gradle/
+local.properties
+*.iml
+*.hprof
+.cxx/
+*.keystore
+!debug.keystore
+.kotlin/
+
+# Build artifacts (iOS / Xcode)
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+**/.xcode.env.local
+
+# Dependency managers
+**/Pods/
+/vendor/bundle/
+
+# Fastlane (optional, for automation)
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots
+**/fastlane/test_output
+
+# Testing
+/coverage
+
+# Yarn (for Yarn Berry)
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
