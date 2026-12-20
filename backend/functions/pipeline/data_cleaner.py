@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta # Ensure these are imported
 
 from collections import defaultdict
 from dateutil import parser as date_parser
+from ai_processor import supports_temperature
 
 def clean_old_events(event_list, cleanup_buffer_days=2):
     """
@@ -291,8 +292,8 @@ def are_events_duplicates_llm(event1_dict, event2_dict, source1, source2, client
                 {"role": "user", "content": prompt}
             ],
             reasoning_effort="none",
-            temperature=0.0,
-            max_completion_tokens=16 # Keep low for YES/NO response
+            max_completion_tokens=16, # Keep low for YES/NO response
+            **({"temperature": 0.0} if supports_temperature(model) else {}),
         )
         llm_response = response.choices[0].message.content.strip().upper()
         # print(f"DEBUG: LLM (Dup Check) response: {llm_response}")
@@ -370,8 +371,8 @@ def choose_better_event_llm(event1_dict, event2_dict, client, model="gpt-4o-mini
                 {"role": "user", "content": prompt}
             ],
             reasoning_effort="none",
-            temperature=0.1, # Slightly more flexibility might be needed here
-            max_completion_tokens=16
+            max_completion_tokens=16,
+            **({"temperature": 0.1} if supports_temperature(model) else {}),
         )
         llm_response = response.choices[0].message.content.strip()
         # print(f"DEBUG: LLM (Quality Check) response: {llm_response}")

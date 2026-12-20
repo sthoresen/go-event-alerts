@@ -5,10 +5,13 @@ This directory contains the Python backend for the Pokémon GO Event Notifier pr
 ## Table of Contents
 
 - [Overview](#overview)
+- [Functions](#functions)
 - [Features](#features)
+- [LLM Processing Pipeline](#llm-processing-pipeline)
 - [Setup & Installation](#setup--installation)
 - [Configuration](#configuration)
-- [Running the Pipeline](#running-the-pipeline)
+- [Running the Pipeline Locally](#running-the-pipeline-locally)
+- [Deploying](#deploying)
 
 ## Overview
 
@@ -17,6 +20,17 @@ The backend is a data processing pipeline that performs the following steps:
 1.  **Scrapes** event data from `pokemongolive.com` and `leekduck.com`.
 2. **Processes** the raw HTML content using a multi-stage LLM pipeline to extract, refine, and deduplicate structured data.
 3.  **Stores** the final, clean event data in an AWS DynamoDB table.
+
+## Functions
+
+Each folder in `functions/` is deployed as one AWS Lambda function:
+
+| Folder | Lambda | Purpose |
+| --- | --- | --- |
+| `pipeline/` | `runPokemonGoEventPipeline` | Daily scrape → LLM structuring → dedup → DynamoDB (Python 3.11) |
+| `get_events/` | `getPokemonGoEvents` | API behind `GET /events`, used by the app (Python 3.13) |
+| `send_notifications/` | `sendEventNotifications` | Legacy push-notification approach, not in use |
+| `register_device_token/` | `registerDeviceToken` | Legacy push-notification approach, not in use |
 
 ## Features
 
@@ -48,35 +62,50 @@ Since the same event is often announced on multiple sites with slightly differen
 
 ## Setup & Installation
 
-1.  **Clone the repository:**
-    ```bash
-    git clone [https://github.com/sthoresen/go-event-alerts.git](https://github.com/sthoresen/go-event-alerts.git)
-    cd go-event-alerts/backend
-    ```
+Uses [uv](https://docs.astral.sh/uv/) and Python 3.11 (same as the pipeline's Lambda runtime).
 
-2.  **Create a virtual environment:**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
-
-3.  **Install the dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
+```bash
+git clone https://github.com/sthoresen/go-event-alerts.git
+cd go-event-alerts/backend
+uv venv --python 3.11 .venv
+source .venv/bin/activate
+uv pip install -r requirements-dev.txt
+```
 
 ## Configuration
 
-The backend requires the following environment variables to be set in a `.env` file:
+- **OpenAI**: create `backend/.env` (git-ignored) with `OPENAI_API_KEY=...`.
+- **AWS**: credentials are read from `~/.aws/credentials` (region `eu-north-1`).
+- **Models** and other settings live in `functions/pipeline/config.py`.
+  In AWS, the pipeline reads `OPENAI_API_KEY`, `EVENTS_TABLE_NAME` and `HASHES_TABLE_NAME` from the Lambda's environment variables.
 
--   `OPENAI_API_KEY`: Your API key for OpenAI.
--   `AWS_ACCESS_KEY_ID`: Your AWS access key.
--   `AWS_SECRET_ACCESS_KEY`: Your AWS secret access key.
--   `AWS_REGION`: The AWS region where your DynamoDB tables are located.
+## Running the Pipeline Locally
 
-## Running the Pipeline
-
-To run the data processing pipeline manually, execute the `lambda_function.py` script:
+`run_local.py` runs the pipeline on your own machine. By default it only reads from the database, never writes to it, and processes just a few articles from each site.
 
 ```bash
-python lambda_function.py
+python run_local.py                      # 3 articles per source, no DB writes
+python run_local.py --limit 0            # all articles, still no DB writes
+python run_local.py --ignore-processed   # re-process articles already marked as done
+python run_local.py --write              # write to the production tables (asks first)
+```
+
+Results are saved to `scratch/` (git-ignored). Notebooks and experiments can live anywhere in `backend/`: only function code is ever deployed.
+
+## Deploying
+
+`deploy.py` builds the deployment package for a function (its top-level `*.py` files plus the pinned packages in its `requirements.txt`, built for the Lambda platform), and compares it with the code that is live in AWS.
+
+```bash
+python deploy.py pipeline --dry-run      # build and show the diff against live, upload nothing
+python deploy.py pipeline                # back up live code, deploy (asks to confirm)
+python deploy.py pipeline --invoke       # ...then run it once and check the logs
+```
+
+Every deploy saves the previous live version to `.build/backups/` and prints a rollback command:
+
+```bash
+python deploy.py pipeline --zip .build/backups/<backup>.zip
+```
+
+`boto3` is not bundled, since the Lambda runtime provides it.

@@ -1,0 +1,3 @@
+# Local development: everything the Lambdas need, plus boto3 (provided by Lambda in AWS).
+-r functions/pipeline/requirements.txt
+boto3

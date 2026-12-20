@@ -1,11 +1,13 @@
 # main.py
 import time
 import concurrent.futures
+from datetime import datetime, timedelta, timezone
+from dateutil import parser as date_parser
 
 # Import functions from our modules
 import config # Loads config and validates API key
 from scraper import scrape_pokemon_go_news, scrape_leek_duck
-from ai_processor import structure_pokemongolive_event, structure_leekduck_event, correct_event_type
+from ai_processor import structure_pokemongolive_event, structure_leekduck_event, correct_event_type, api_stats
 from data_cleaner import clean_old_events, deduplicate_events_with_llm # Assuming you pasted your implementations here
 from cloud import (calculate_content_hash,
                    record_processed_hash,
@@ -14,6 +16,21 @@ from cloud import (calculate_content_hash,
                    write_final_events_to_db,
                    calculate_deterministic_event_id,
                    delete_events_from_db)
+
+def _has_ended(event, buffer_days=1):
+    """True if the event's end time (or start time, if no end) is more than
+    buffer_days in the past. Unparseable dates count as not ended (kept)."""
+    when = event.get('end_time') or event.get('start_time')
+    if not when or when == 'null':
+        return False
+    try:
+        dt = date_parser.parse(when)
+    except (ValueError, OverflowError, TypeError):
+        return False
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt < datetime.now(timezone.utc) - timedelta(days=buffer_days)
+
 
 def process_article_concurrently(item, source_type):
     """
@@ -37,23 +54,25 @@ def process_article_concurrently(item, source_type):
     # 4. Run AI Analysis
     try:
         if source_type == 'pokemongolive':
-            # Uses EVENT_STRUCTURING_MODEL_LIVE (gpt-5-mini)
-            return structure_pokemongolive_event(
+            events = structure_pokemongolive_event(
                 article_text=text,
                 link=link,
                 api_key=config.OPENAI_API_KEY,
-                model=config.EVENT_STRUCTURING_MODEL_LIVE 
-            ), signature
+                model=config.EVENT_STRUCTURING_MODEL_LIVE
+            )
         else:
-            # Uses EVENT_STRUCTURING_MODEL_LEEK (gpt-4o-mini)
-            return structure_leekduck_event(
+            events = structure_leekduck_event(
                 tag=item.get('tag'),
                 date_box=item.get('date_box'),
                 text=text,
                 link=link,
                 api_key=config.OPENAI_API_KEY,
                 model=config.EVENT_STRUCTURING_MODEL_LEEK
-            ), signature
+            )
+        if events is None:
+            # OpenAI call failed: don't record the hash, so it is retried next run
+            return [], None
+        return events, signature
     except Exception as e:
         print(f"Error processing {link}: {e}")
         return [], None
@@ -115,6 +134,13 @@ def run_event_pipeline(): #
 
     print(f"\nTotal structured events generated: {len(all_structured_events)}")
 
+    # Fail loudly if OpenAI is broken, instead of reporting success with 0 events
+    calls, failures = api_stats()
+    if failures:
+        print(f"OpenAI Error summary: {failures}/{calls} structuring calls failed (will be retried next run)")
+    if calls and failures == calls:
+        raise RuntimeError(f"All {calls} OpenAI structuring calls failed - check model/API errors above")
+
     # --- Check if we have any structured events before proceeding ---
     if not all_structured_events:
         print("\nNo structured events available (No new events or error). Aborting further steps.")
@@ -145,7 +171,12 @@ def run_event_pipeline(): #
             event['event_id'] = calculate_deterministic_event_id(event)
 
     print("\n--- Fetching Existing Events for Comparison ---")
-    existing_events = get_all_existing_events()
+    all_existing_events = get_all_existing_events()
+    # Only dedup against events that haven't ended. Ended events are left untouched
+    # in the table (DynamoDB TTL on ttl_timestamp removes them), and are not deleted here.
+    existing_events = [e for e in all_existing_events if not _has_ended(e)]
+    print(f"Comparing against {len(existing_events)} current/upcoming events "
+          f"(skipped {len(all_existing_events) - len(existing_events)} ended ones)")
     combined_events = current_events + existing_events
 
     # --- 4. Deduplication ---

@@ -26,13 +26,13 @@ The mobile app is the user-facing component of the project. It fetches event dat
 
 | Event List (Light) | Event List (Dark) | Configuration |
 | :---: | :---: | :---: |
-| ![Light Mode Screenshot](./docs/images/light.png) | ![Dark Mode Screenshot](./docs/images/dark.png) | ![Config Screen Screenshot](./docs/images/config.png) |
+| ![Light Mode Screenshot](../docs/images/light.png) | ![Dark Mode Screenshot](../docs/images/dark.png) | ![Config Screen Screenshot](../docs/images/config.png) |
 
 ## Setup & Installation
 
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/sthoresen/go-event-alerts.git](https://github.com/sthoresen/go-event-alerts.git)
+    git clone https://github.com/sthoresen/go-event-alerts.git
     cd go-event-alerts/mobile-app
     ```
 
@@ -41,18 +41,19 @@ The mobile app is the user-facing component of the project. It fetches event dat
     npm install
     ```
 
-3.  **Configure the API endpoint:**
-    In `src/api/events.js`, update the `API_URL` to point to your API Gateway endpoint.
+3.  **API endpoint:**
+    The app reads events from the API Gateway endpoint defined in `src/screens/EventListScreen.tsx` and `src/services/backgroundService.ts`.
 
-4.  **Set up Android:**
-    -   Place your `google-services.json` file in the `android/app/` directory.
-    -   Configure your release keystore by creating a `keystore.properties` file in the `android/` directory with the following content:
-        ```properties
-        MYAPP_UPLOAD_STORE_FILE=my-release-key.keystore
-        MYAPP_UPLOAD_KEY_ALIAS=my-key-alias
-        MYAPP_UPLOAD_STORE_PASSWORD=*****
-        MYAPP_UPLOAD_KEY_PASSWORD=*****
-        ```
+4.  **Release signing (only needed for release builds):**
+    Signing values are not stored in the repo. Add them to your user-level `~/.gradle/gradle.properties`
+    (Windows: `C:\Users\<you>\.gradle\gradle.properties`) and place the keystore in `android/app/` (git-ignored):
+    ```properties
+    MYAPP_RELEASE_STORE_FILE=my-release-key.keystore
+    MYAPP_RELEASE_KEY_ALIAS=...
+    MYAPP_RELEASE_STORE_PASSWORD=...
+    MYAPP_RELEASE_KEY_PASSWORD=...
+    ```
+    See [MAINTENANCE.md](./MAINTENANCE.md) for emulator and release notes.
 
 ## Running the App
 

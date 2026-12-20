@@ -1,8 +1,35 @@
 # ai_processor.py
 import openai
 import json
+import threading
 from datetime import datetime
 import textwrap # Useful for dedenting prompts
+
+
+def supports_temperature(model):
+    """Only older chat models accept a custom temperature. Newer/reasoning models
+    (gpt-5*, gpt-6*, o-series) reject it with a 400, so default to NOT sending it."""
+    return model.startswith(("gpt-4", "gpt-3.5"))
+
+
+# Thread-safe counters so the pipeline can tell "no new events" apart from "OpenAI is failing".
+_stats_lock = threading.Lock()
+_api_calls = 0
+_api_failures = 0
+
+
+def _count_call(failed):
+    global _api_calls, _api_failures
+    with _stats_lock:
+        _api_calls += 1
+        if failed:
+            _api_failures += 1
+
+
+def api_stats():
+    """Returns (calls, failures) for OpenAI calls made via _call_openai_api."""
+    with _stats_lock:
+        return _api_calls, _api_failures
 
 # --- Prompts ---
 # (Consider moving these to a config.py or separate prompt files if they grow)
@@ -260,18 +287,15 @@ def _call_openai_api(client, prompt, model, system_message_content, temp=0.1):
             "response_format": {"type": "json_object"},
         }
 
-        # 2. handle Reasoning Models vs Standard Models
-        # Reasoning models (o1, o3, gpt-5-mini) DO NOT support temperature.
-        # Standard models (gpt-4o, gpt-4o-mini) DO support temperature.
-        is_reasoning_model = "gpt-5" in model or "o1" in model or "o3" in model
-        
-        if not is_reasoning_model:
+        # 2. Only send temperature to models that accept it (see supports_temperature)
+        if supports_temperature(model):
             params["temperature"] = temp
 
         # 3. Make the call
         response = client.chat.completions.create(**params)
-        
+
         json_output_string = response.choices[0].message.content.strip()
+        _count_call(failed=False)
         return json_output_string
 
     except openai.APIError as e:
@@ -286,6 +310,7 @@ def _call_openai_api(client, prompt, model, system_message_content, temp=0.1):
         print(f"  Error: OpenAI Error: {e}")
     except Exception as e:
         print(f"  Error: An unexpected error occurred during API call: {e}")
+    _count_call(failed=True)
     return None
 
 # --- Main AI Processing Functions ---
@@ -300,6 +325,8 @@ def structure_pokemongolive_event(article_text, link, api_key, model):
     print(f"  Calling LLM ({model}) for pokemongolive article: {link}")
     client = openai.OpenAI(api_key=api_key)
     json_output_string = _call_openai_api(client, prompt, model, system_message)
+    if json_output_string is None:
+        return None  # API failure: caller must not mark this article as processed
 
     events_list = []
     if json_output_string:
@@ -344,6 +371,8 @@ def structure_leekduck_event(tag, date_box, text, link, api_key, model):
     print(f"  Calling LLM ({model}) for LeekDuck event: {link}")
     client = openai.OpenAI(api_key=api_key)
     json_output_string = _call_openai_api(client, prompt, model, system_message)
+    if json_output_string is None:
+        return None  # API failure: caller must not mark this article as processed
 
     events_list = []
     if json_output_string:

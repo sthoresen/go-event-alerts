@@ -15,19 +15,23 @@ This document provides an overview of the serverless AWS infrastructure used to 
 
 ### AWS Lambda
 
--   **`runPokemonGoEventPipeline`**: This function contains the entire Python backend logic. It is triggered by an EventBridge rule to run on a daily schedule.
-    -   **Runtime**: Python
-    -   **Timeout**: 5 minutes
-    -   **Environment Variables**: `OPENAI_API_KEY`
--   **`getPokemonGoEvents`**: This function serves as the backend for the API. It queries the `PokemonGoEvents` DynamoDB table and returns a list of upcoming events.
-    -   **Runtime**: Python
+Code for each function lives in [`backend/functions/`](../../backend/functions/) and is deployed with [`backend/deploy.py`](../../backend/README.md#deploying).
+
+-   **`runPokemonGoEventPipeline`** (`backend/functions/pipeline`): This function contains the entire Python backend logic. It is triggered by an EventBridge Scheduler schedule once a day.
+    -   **Runtime**: Python 3.11, 512 MB
+    -   **Timeout**: 10 minutes
+    -   **Environment Variables**: `OPENAI_API_KEY`, `EVENTS_TABLE_NAME`, `HASHES_TABLE_NAME`
+-   **`getPokemonGoEvents`** (`backend/functions/get_events`): This function serves as the backend for the API. It queries the `PokemonGoEvents` DynamoDB table and returns a list of upcoming events.
+    -   **Runtime**: Python 3.13
+    -   **Environment Variables**: `EVENTS_TABLE_NAME`, `GSI_INDEX_NAME`
+-   **`sendEventNotifications`** and **`registerDeviceToken`**: Legacy functions from an earlier server-side push-notification approach (SNS). Not in use; the app schedules notifications locally.
 
 ### Amazon DynamoDB
 
 -   **`PokemonGoEvents`**: This table stores the structured event data.
     -   **Primary Key**: `event_id`
     -   **GSI**: `UpcomingEventsIndex` for querying future events.
-    -   **TTL**: Enabled to automatically delete past events.
+    -   **TTL**: Enabled on `ttl_timestamp` (event start + 3 days) to automatically delete past events.
 -   **`ProcessedContentHashes`**: A simple key-value store to track the hashes of scraped content to prevent redundant processing.
 
 ### Amazon API Gateway
@@ -37,4 +41,4 @@ This document provides an overview of the serverless AWS infrastructure used to 
 
 ### Amazon EventBridge
 
--   A scheduled rule is configured to trigger the `runPokemonGoEventPipeline` Lambda function once a day, ensuring the event data is kept up-to-date.
+-   An EventBridge Scheduler schedule (`RunPokemonEventPipelineDaily`, `cron(0 6 * * ? *)`) triggers the `runPokemonGoEventPipeline` Lambda function once a day, ensuring the event data is kept up-to-date.

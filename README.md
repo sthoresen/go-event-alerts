@@ -75,45 +75,43 @@ For more detailed information on each component, please refer to the README file
 ## Repository Structure
 
 ```
-
 go-event-alerts/
-├── .gitignore
-├── LICENSE.md
-├── privacy-policy.md
-├── README.md
 ├── backend/
-│   ├── main.py           # Main script to run the pipeline
-│   ├── scraper.py
-│   ├── ai_processor.py
-│   ├── data_cleaner.py
-│   ├── cloud.py
-│   ├── config.py
-│   ├── requirements.txt  # Python dependencies
+│   ├── functions/                # One folder per AWS Lambda function
+│   │   ├── pipeline/             # Daily scrape → LLM → DynamoDB pipeline
+│   │   ├── get_events/           # API: returns upcoming events to the app
+│   │   ├── send_notifications/   # (legacy, unused)
+│   │   └── register_device_token/# (legacy, unused)
+│   ├── deploy.py                 # Build, diff against live, deploy, smoke test
+│   ├── run_local.py              # Run the pipeline locally (no DB writes by default)
+│   ├── requirements-dev.txt
 │   └── README.md
-├── mobile-app/
-│   ├── android/          # Android native project
-│   ├── src/              # React Native source code
-│   │   ├── api/
+├── mobile-app/                   # React Native app (Android)
+│   ├── android/
+│   ├── ios/
+│   ├── src/
 │   │   ├── components/
+│   │   ├── config/
 │   │   ├── context/
-│   │   └── screens/
-│   ├── backgroundTask.js # Headless JS task for background fetch
-│   ├── package.json      # Node.js dependencies
+│   │   ├── screens/
+│   │   └── services/
+│   ├── App.tsx
+│   ├── backgroundTask.js         # Headless JS task for background fetch
+│   ├── MAINTENANCE.md            # Emulator, release and signing notes
 │   └── README.md
-└── docs/
-    ├── aws/
-    │   └── README.md
-    └── images/
-        ├── screenshot-light.png
-        ├── screenshot-dark.png
-        └── screenshot-config.png
-
+├── docs/
+│   ├── aws/README.md             # AWS infrastructure overview
+│   └── images/
+├── privacy-policy.md
+└── LICENSE.md
 ```
 
 
 ## Getting Started
 
 To get started with this project, you will need to set up the backend, the AWS infrastructure, and the mobile app. Or you could experiment with each part individually. Please refer to the detailed instructions in each component's README file.
+
+Backend changes are deployed with `backend/deploy.py`, which builds the Lambda package, shows a diff against the live code, backs up the current version, deploys, and can run a smoke test. See the [Backend README](./backend/README.md#deploying).
 
 ## License
 

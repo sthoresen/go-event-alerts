@@ -31,3 +31,6 @@ scratch/
 
 # Deploy build output
 backend/.build/
+
+# Local data exports (not for the public repo)
+backend/archive/
