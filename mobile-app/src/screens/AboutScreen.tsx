@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import {useTheme} from 'react-native-paper';
+import packageJson from '../../package.json';
 
 const AboutScreen = () => {
   const theme = useTheme();
@@ -40,9 +41,6 @@ const AboutScreen = () => {
             styles.section,
             {backgroundColor: theme.colors.elevation.level1},
           ]}>
-          <Text style={[styles.title, {color: theme.colors.onSurfaceVariant}]}>
-            About GO Event Alerts
-          </Text>
           <Text style={[styles.paragraph, {color: theme.colors.onSurface}]}>
             This app helps you stay updated on upcoming Pokémon GO events by
             using scraped news sources and provides notifications based on your
@@ -50,18 +48,41 @@ const AboutScreen = () => {
             automatically by AI, which means occasional errors may occur.
           </Text>
           <Text style={[styles.paragraph, {color: theme.colors.onSurface}]}>
-            The app attempts to fetch new events once daily in the background.
-            If notifications seem unreliable, stop, or don't always arrive at
-            the precise moment you've set, periodically opening the app can help
-            ensure background tasks run. Please note that due to Android's
-            battery-saving features, reminder notifications are delivered
-            'around' your chosen preference to help conserve power; exact timing
-            cannot be guaranteed. For the most consistent experience, you can
-            also check your device's battery optimization settings for 'GO Event
-            Alerts', as aggressive power saving can interfere with background
-            updates and the timeliness of notifications. You can customize the
-            sound and vibration for event notifications by going to your phone's
-            Settings &gt; Apps &gt; GO Event Alerts &gt; Notifications.
+            The app automatically synchronizes and fetches new events once daily
+            in the background. If notifications seem unreliable, stop, or don't
+            always arrive at the precise moment you've set, periodically opening
+            the app can help ensure background tasks run. Please note that due
+            to Android's battery-saving features, reminder notifications are
+            delivered 'around' your chosen preference to help conserve power;
+            exact timing cannot be guaranteed.
+          </Text>
+          <Text
+            style={[
+              styles.paragraph,
+              {
+                color: theme.colors.onSurface,
+                fontStyle: 'italic',
+                opacity: 0.8,
+              },
+            ]}>
+            For the most consistent experience, you can also check your device's
+            battery optimization settings for 'GO Event Alerts', as aggressive
+            power saving can interfere with background updates and the
+            timeliness of notifications. You can customize the sound and
+            vibration for event notifications by going to your phone's Settings
+            &gt; Apps &gt; GO Event Alerts &gt; Notifications.
+          </Text>
+          <Text
+            style={[
+              styles.thanks,
+              {
+                color: theme.colors.onSurfaceVariant,
+                fontSize: 12,
+                textAlign: 'center',
+                marginTop: 15,
+              },
+            ]}>
+            App Version: {packageJson.version}
           </Text>
         </View>
 

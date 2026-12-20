@@ -82,8 +82,8 @@ android {
         applicationId "com.pokemongonotifier"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "1.5.0"
+        versionCode 9
+        versionName "1.5.2"
     }
     signingConfigs {
         release {

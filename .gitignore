@@ -12,3 +12,22 @@ dist/
 # OS-specific files
 .DS_Store
 Thumbs.db
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local-only work: never committed, never deployed
+_old/
+scratch/
+*.pkl
+
+# Deploy build output
+backend/.build/
