@@ -42,7 +42,7 @@ POKEMONGOLIVE_PROMPT_TEMPLATE = textwrap.dedent("""
     Output a JSON array of events.  Each event MUST be a JSON object with the following keys:
 
     - name: A fitting name for the event. 1-2 words
-    - type: The type of event (e.g., "Raid Day", "Community Day", "Hatch day", "Theme event", "Live event", "GO Fest", "Season" etc.). If not sure, guess to the best of your ability. 
+    - type: The type of event (e.g., "Raid Day", "Community Day", "Hatch Day", "Theme Event", "Live Event", "GO Fest", "Season" etc.). If not sure, guess to the best of your ability. 
     - summary: A brief (1-2 sentence) description of the event.
     - start_time: The start time of the event in ISO 8601 format (YYYY-MM-DDTHH:MM:SS).  If the year is not mentioned, infer it. The current year is {year}. If the time is not available use 'null'. Don't hallucinate.
     - end_time: The end time of the event in ISO 8601 format (YYYY-MM-DDTHH:MM:SS). If the year is not mentioned, infer it. The current year is {year}. If the time is not available use 'null'. Don't hallucinate.
@@ -59,8 +59,8 @@ POKEMONGOLIVE_PROMPT_TEMPLATE = textwrap.dedent("""
     Some typical events are community day, raid hour, raid day, spotlight hour, live event, hatch day, research day etc. Theme events like "Fire week" (containing a large number of different bonuses) should also be created.
 
     Here are some examples of events to include or not. If no important/fitting event are found, just return the empty list as stated earlier.
-    Raid day lasting 3 hours: Tag as raid day
-    Community day lasting 3-6 hours: Tag as community day. For community days, include the bonus and featured move in the descprition, if possible.
+    Raid day lasting 3 hours: Tag as "Raid Day"
+    Community day lasting 3-6 hours: Tag as "Community Day". For community days, include the bonus and featured move in the descprition, if possible.
     New raid bosses in rotation starting June 12th to June 22nd: Standard routine, not an event
     New timed research lasting 5 days giving a brand new pokemon: Standard routine, not an event.
     "Grassy forest" lasting 7 days (a typical weekly theme): Tag as a theme event
@@ -73,22 +73,22 @@ POKEMONGOLIVE_PROMPT_TEMPLATE = textwrap.dedent("""
     Paid tickets and purchasable GO passes: Not events. Not related to unique gameplay events players might miss.
     New purchasable items and boxes: Not events.
     New pokemon in max battles from February 3rd to February 17th: Standard routine, not an event.
-    Gigantamax Blastoise in max battles on Sunday with increased particle limits, more stardust and potentially other bonuses: This is a relevant event. Type: "Max battles" or "Max battle day" or "Gigantamax debut" etc.
+    Gigantamax Blastoise in max battles on Sunday with increased particle limits, more stardust and potentially other bonuses: This is a relevant event. Type: "Max Battles" or "Max Battle Day" or "Gigantamax debut" etc.
     A month long special research: Standard routine, not an event.
     New pokemon in research breakthrough: Standard routines changes, not an event.
-    Feebas research day - do field and timed research tasks on Saturday to encounter Feebas with an increased shiny rate: Tag as a "Research day"  
+    Feebas research day - do field and timed research tasks on Saturday to encounter Feebas with an increased shiny rate: Tag as a "Research Day"  
 
     Here are some definitions:
-    Spotlight hour - weekly event on Tuesday featuring a single pokemon typically with a bonus
-    Live event - Any relevant event geographically restricted to specific real-world locations, cities (eg Taipei), or countries/regions (e.g., Safari Zone Seattle, GO Fest Osaka park, or a bonus event
+    Spotlight Hour - weekly event on Tuesday featuring a single pokemon typically with a bonus
+    Live Event - Any relevant event geographically restricted to specific real-world locations, cities (eg Taipei), or countries/regions (e.g., Safari Zone Seattle, GO Fest Osaka park, or a bonus event
         only active in France and Italy). Players outside these specific geographic areas cannot participate. This category is strictly restricted to these events at REAL WORLD LOCATIONS. Do not use for other events.
-    Theme event - Refers to the common, often weekly or bi-weekly, themed periods in Pokémon GO (e.g., "Psychic Spectacular", "Harvest Festival"). These feature multiple bonuses
+    Theme Event - Refers to the common, often weekly or bi-weekly, themed periods in Pokémon GO (e.g., "Psychic Spectacular", "Harvest Festival"). These feature multiple bonuses
         like specific Pokémon spawns, research, raid bosses, or eggs, typically lasting several days to a week. **Do not use this type for major annual events like GO Fest.**
         These events happen frequently throughout the year, and are stricty defined to fit these criteria. Do not use this type for events you are unsure about, instead make up a fitting type. 
-    Research day - An event lasting  ~3 hours to a full day where players are busy doing timed research or field research.
+    Research Day - An event lasting  ~3 hours to a full day where players are busy doing timed research or field research.
     Catch Mastery - An event lasting a few hours to a full day where players are focused on catching a specific set of pokemon, often with increased shiny odds.
     GO Fest - The major annual Pokémon GO celebration, occurring both globally and in specific live locations, usually featuring extensive bonuses and requiring a ticket. Note: GO fests
-        limited to a real world location like (Berlin, New York) should be tagged as "live event". Only the global go fest should be tagged as "GO Fest".
+        limited to a real world location like (Berlin, New York) should be tagged as "Live Event". Only the global go fest should be tagged as "GO Fest".
     Season - Marks the beginning of a major multi-month period in Pokémon GO (typically 3 months), featuring an overarching theme, new Pokémon debuts, rotating spawns/eggs, seasonal bonuses,
         and associated events. Seasons are stricty defined to fit these criteria. Do not use this type for events you are unsure about, instead make up a fitting type. The season bonuses like
         guaranteed XL from trade, 2 raid passes a day, friendship bonuses are NOT separate events. They are part of the season event.
@@ -117,7 +117,7 @@ LEEKDUCK_PROMPT_TEMPLATE = textwrap.dedent("""
     Output a JSON array of events of size 1 or 0. The featured event (if found) MUST be a JSON object with the following keys:
 
     - name: A fitting name for the event. 1-2 words
-    - type: The type of event (e.g., "Raid Day", "Community Day", "Hatch day", "Theme event", "Live event", "GO Fest", "Season" etc.). If not sure, guess to the best of your ability. The tag
+    - type: The type of event (e.g., "Raid Day", "Community Day", "Hatch Day", "Theme Event", "Live Event", "GO Fest", "Season" etc.). If not sure, guess to the best of your ability. The tag
         that leekduck provides is usually very accurate. 
     - summary: A brief (1-2 sentence) description of the event.
     - start_time: The start time of the event in ISO 8601 format (YYYY-MM-DDTHH:MM:SS).  If the year is not mentioned, infer it. The current year is {year}. If the time is not available use 'null'.
@@ -133,17 +133,17 @@ LEEKDUCK_PROMPT_TEMPLATE = textwrap.dedent("""
 
 
     Here are some definitions:
-    Spotlight hour - weekly event on tuesday featuring a single pokemon typically with a bonus
-    Live event - An event geographically restricted to specific real-world locations, cities (eg Taipei), or countries/regions (e.g., Safari Zone Seattle, GO Fest Osaka park, or a bonus event
+    Spotlight Hour - weekly event on tuesday featuring a single pokemon typically with a bonus
+    Live Event - An event geographically restricted to specific real-world locations, cities (eg Taipei), or countries/regions (e.g., Safari Zone Seattle, GO Fest Osaka park, or a bonus event
         only active in France and Italy). Players outside these specific geographic areas cannot participate. This category is strictly restricted to these events at REAL WORLD LOCATIONS. Do not use for other events.
-    Theme event - Theme event - Refers to the common, often weekly or bi-weekly, themed periods in Pokémon GO (e.g., "Psychic Spectacular", "Harvest Festival"). These feature multiple bonuses
+    Theme Event - Refers to the common, often weekly or bi-weekly, themed periods in Pokémon GO (e.g., "Psychic Spectacular", "Harvest Festival"). These feature multiple bonuses
         like specific Pokémon spawns, research, raid bosses, or eggs, typically lasting several days to a week. **Do not use this type for major annual events like GO Fest.**
         These events happen frequently throughout the year. Do not use this type for simple rotations of Pokémon within a single existing feature (like Raid Bosses or Max Battles) where other event elements like unique spawns, research, or broad bonuses are absent.
         These events are usually tagged by Leekduck as "Event". That is a strong indication. Theme events are stricty defined to fit these criteria. Do not use this type for events you are unsure about, instead make up a fitting type. 
-    Research day - An event lasting 3 hours to a full day where players are busy doing timed research or field research.
+    Research Day - An event lasting 3 hours to a full day where players are busy doing timed research or field research.
     Catch Mastery - An event lasting a few hours to a full day where players are focused on catching a specific set of pokemon, often with increased shiny odds.
     GO Fest - The major annual Pokémon GO celebration, occurring both globally and in specific live locations, usually featuring extensive bonuses and requiring a ticket. Note: GO fests
-        limited to a real world location like (Berlin, New York) should be tagged as "live event". Only the global go fest should be tagged as "GO Fest".
+        limited to a real world location like (Berlin, New York) should be tagged as "Live Event". Only the global go fest should be tagged as "GO Fest".
    Season - Marks the beginning of a major multi-month period in Pokémon GO (typically 3 months), featuring an overarching theme, new Pokémon debuts, rotating spawns/eggs, seasonal bonuses,
         and associated events. Seasons are stricty defined to fit these criteria. Do not use this type for events you are unsure about, instead make up a fitting type. The season bonuses like
         guaranteed XL from trade, 2 raid passes a day, friendship bonuses are NOT separate events. They are part of the season event.
@@ -161,21 +161,21 @@ LEEKDUCK_PROMPT_TEMPLATE = textwrap.dedent("""
         paid tickets: not events. Reward programs: not events.
         The leekduck tags say a lot about the event format, here are explanations and a guide on how to use them:    
 
-    Max battles - A standard rotation in max battles. Ignore and do not create an event. NOTE: Sometimes these can also feature a bigger concrete event like a weekend event, or a one-day event with special
+    Max Battles - A standard rotation in max battles. Ignore and do not create an event. NOTE: Sometimes these can also feature a bigger concrete event like a weekend event, or a one-day event with special
         bonuses etc. In that case, you should create an event.
     GO Battle League - Likely a small change in the gbl, typically league rotations. Ignore and do not create an event. (unless it is a special limited-time event with various bonuses)
     Raid Battles - A small change in the raids, typically raid rotations. Still interesting enough. Use the type: "Raid". For the name, use the name of the pokemon. Example: "Mewtwo in raids".
     Research - A single research, not a research day. Ignore this, not an event.
     Ticketed event - If it is just some ticket to gain a set of small bonuses and not related to a major event like a tour or GO fest you can ignore it.
     GO Pass: Ignore. Just a premium option not an event.
-    Max Mondays: Max battle event on monday. Use the type: "Max monday"
-    Pokémon Spotlight Hour: Use "Spotlight hour"
+    Max Mondays: Max battle event on monday. Use the type: "Max Monday"
+    Pokémon Spotlight Hour: Use "Spotlight Hour"
     Event: Most likely a theme event.
-    Pokemon GO Fest: I want you to use "GO Fest" types for the global go fest. And type "Live event" for GO Fests at a real world location (like Berlin).
+    Pokemon GO Fest: I want you to use "GO Fest" types for the global go fest. And type "Live Event" for GO Fests at a real world location (like Berlin).
 
     Here are some examples of events to include or not. If no important/fitting event are found, just return the empty list as stated earlier.
-    Raid day lasting 3 hours: Tag as raid day
-    Community day lasting 3-6 hours: Tag as community day. For community days, include the bonus and featured move in the descprition, if possible.
+    Raid day lasting 3 hours: Tag as "Raid Day"
+    Community day lasting 3-6 hours: Tag as "Community Day". For community days, include the bonus and featured move in the descprition, if possible.
     New raid bosses in rotation starting June 12th to June 22nd: Standard routine, not an event
     New timed research lasting 5 days giving a brand new pokemon: Standard routine, not an event.
     "Grassy forest" lasting 7 days (a typical weekly theme): Tag as a theme event
@@ -188,10 +188,10 @@ LEEKDUCK_PROMPT_TEMPLATE = textwrap.dedent("""
     Paid tickets and purchasable GO passes: Not events. Not related to unique gameplay events players might miss.
     New purchasable items and boxes: Not events.
     New pokemon in max battles from February 3rd to February 17th: Standard routine, not an event.
-    Gigantamax Blastoise in max battles on Sunday with increased particle limits, more stardust and potentially other bonuses: This is a relevant event. Type: "Max battles" or "Max battle day" or "Gigantamax debut" etc.
+    Gigantamax Blastoise in max battles on Sunday with increased particle limits, more stardust and potentially other bonuses: This is a relevant event. Type: "Max Battles" or "Max Battle Day" or "Gigantamax debut" etc.
     A month long special research: Standard routine, not an event.
     New pokemon in research breakthrough: Standard routines changes, not an event.
-    Feebas research day - do field and timed research tasks on Saturday to encounter Feebas with an increased shiny rate: Tag as a "Research day"   
+    Feebas research day - do field and timed research tasks on Saturday to encounter Feebas with an increased shiny rate: Tag as a "Research Day"   
 
     CRITICAL: ALWAYS return an empty array [] if the main topic is ONLY about: Reward Programs, GO Passes, Paid Tickets (not part of GO Fest/Tour), Web Store items/changes, Wayfarer challenges, GBL rotations, standard Max Battle rotations, company news.
 
@@ -261,7 +261,7 @@ QUALITY_CHECK_TEMPLATE = textwrap.dedent(
         * **Analysis:** Mentions a specific location ("Madrid"). Rule 1 applies.
         * **Correct Output:** `{{ "new_type": "Live Event" }}`
 
-    * **Input:** `{{ "name": "Sandygast Spotlight Hour", "type": "Spotlight hour", "summary": "The featured Pokémon is Sandygast..." }}`
+    * **Input:** `{{ "name": "Sandygast Spotlight Hour", "type": "Spotlight Hour", "summary": "The featured Pokémon is Sandygast..." }}`
         * **Analysis:** No location mentioned. Not a "Raid Day" type needing correction. Default action applies.
         * **Correct Output:** `{{ "new_type": "" }}`
 

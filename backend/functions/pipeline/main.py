@@ -32,6 +32,16 @@ def _has_ended(event, buffer_days=1):
     return dt < datetime.now(timezone.utc) - timedelta(days=buffer_days)
 
 
+_CANONICAL_TYPES = {t.lower(): t for t in config.EVENT_TYPES}
+
+
+def _canonical_type(event_type):
+    """Returns the official spelling of a known type; unknown types are kept as they are."""
+    if not isinstance(event_type, str):
+        return event_type
+    return _CANONICAL_TYPES.get(event_type.strip().lower(), event_type)
+
+
 def process_article_concurrently(item, source_type):
     """
     Helper to process a single item in a separate thread.
@@ -178,6 +188,10 @@ def run_event_pipeline(): #
     print(f"Comparing against {len(existing_events)} current/upcoming events "
           f"(skipped {len(all_existing_events) - len(existing_events)} ended ones)")
     combined_events = current_events + existing_events
+
+    # Use the app's exact spelling for known types (e.g. "Live event" -> "Live Event")
+    for event in combined_events:
+        event['type'] = _canonical_type(event.get('type'))
 
     # --- 4. Deduplication ---
     print("\n--- Step 4: Deduplicating Events ---")

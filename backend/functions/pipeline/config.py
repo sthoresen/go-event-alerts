@@ -32,6 +32,17 @@ EVENT_STRUCTURING_REASONING_LIVE = "medium"
 DEDUPLICATION_MODEL = "gpt-6-luna"
 QUALITY_CHECK_MODEL = "gpt-6-luna"
 
+# --- Event types ---
+# Official spelling of each event type. Keep in sync with EVENT_TYPES in
+# mobile-app/src/config/settingsConfig.ts. Types from the LLM that match one
+# of these (ignoring case) are rewritten to this exact spelling.
+EVENT_TYPES = [
+    'Community Day', 'Community Day Classic', 'Theme Event', 'Live Event',
+    'GO Fest', 'Research Day', 'Catch Mastery', 'Raid Day', 'Raid Hour', 'Raid',
+    'GO Battle League', 'Max Battle Day', 'Max Battles', 'Max Monday',
+    'Spotlight Hour', 'Other',
+]
+
 # --- Scraping ---
 POKEMONGO_NEWS_URL = "https://pokemongolive.com/news/?hl=en"
 LEEKDUCK_EVENTS_URL = "https://leekduck.com/events/"

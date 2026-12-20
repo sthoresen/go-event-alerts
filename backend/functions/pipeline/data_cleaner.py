@@ -67,28 +67,27 @@ def clean_old_events(event_list, cleanup_buffer_days=2):
                 removed_invalid_count += 1
                 continue
 
-            # --- Filter 2: Remove events staring more than X days ago ---
+            # --- Filter 2: Remove events that ended more than X days ago ---
+            # (Uses end_time, so events that are still running are kept.)
             try:
-                # Parse the end_time string
-                event_start_time = datetime.fromisoformat(start_time_str.replace('Z', '+00:00'))
+                event_end_time = datetime.fromisoformat(end_time_str.replace('Z', '+00:00'))
 
                 # Handle 'localtime': If parsed time is naive, assume local TZ
-                if event_start_time.tzinfo is None or event_start_time.tzinfo.utcoffset(event_start_time) is None:
-                    event_start_time = event_start_time.replace(tzinfo=local_tz) # Make it aware
+                if event_end_time.tzinfo is None or event_end_time.tzinfo.utcoffset(event_end_time) is None:
+                    event_end_time = event_end_time.replace(tzinfo=local_tz) # Make it aware
 
-                # Convert event start time to UTC for comparison
-                event_start_time_utc = event_start_time.astimezone(timezone.utc)
+                event_end_time_utc = event_end_time.astimezone(timezone.utc)
 
-                # Keep if the event started *after* the cutoff time
-                if event_start_time_utc >= cutoff_time_utc:
+                # Keep if the event ends *after* the cutoff time
+                if event_end_time_utc >= cutoff_time_utc:
                     should_keep = True
-                else: # Event started before the cutoff
-                    print(f"Debug: Removing old event '{event.get('name', 'N/A')}' (Started: {event_start_time_utc})")
+                else:
+                    print(f"Debug: Removing old event '{event.get('name', 'N/A')}' (Ended: {event_end_time_utc})")
 
 
             except ValueError:
                 # Treat unparseable end time as invalid
-                print(f"Warning: Could not parse end_time '{start_time_str}' for event '{event.get('name', 'N/A')}' from {source}. Skipping.")
+                print(f"Warning: Could not parse end_time '{end_time_str}' for event '{event.get('name', 'N/A')}' from {source}. Skipping.")
                 removed_invalid_count += 1
                 continue
 
