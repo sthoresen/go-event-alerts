@@ -34,3 +34,6 @@ backend/.build/
 
 # Local data exports (not for the public repo)
 backend/archive/
+
+# Windows "downloaded from internet" tags, which show up as files in WSL
+*:Zone.Identifier
