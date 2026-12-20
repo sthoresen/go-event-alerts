@@ -97,7 +97,6 @@ go-event-alerts/
 │   │   └── services/
 │   ├── App.tsx
 │   ├── backgroundTask.js         # Headless JS task for background fetch
-│   ├── MAINTENANCE.md            # Emulator, release and signing notes
 │   └── README.md
 ├── docs/
 │   ├── aws/README.md             # AWS infrastructure overview

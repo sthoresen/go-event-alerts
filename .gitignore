@@ -37,3 +37,6 @@ backend/archive/
 
 # Windows "downloaded from internet" tags, which show up as files in WSL
 *:Zone.Identifier
+
+# Personal notes, kept local
+mobile-app/MAINTENANCE.md

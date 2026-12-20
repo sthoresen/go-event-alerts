@@ -53,7 +53,6 @@ The mobile app is the user-facing component of the project. It fetches event dat
     MYAPP_RELEASE_STORE_PASSWORD=...
     MYAPP_RELEASE_KEY_PASSWORD=...
     ```
-    See [MAINTENANCE.md](./MAINTENANCE.md) for emulator and release notes.
 
 ## Running the App
 
